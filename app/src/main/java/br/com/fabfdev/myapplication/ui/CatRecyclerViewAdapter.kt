@@ -4,10 +4,21 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import br.com.fabfdev.myapplication.databinding.ItemCatBinding
+import br.com.fabfdev.myapplication.network.model.Cat
+import br.com.fabfdev.myapplication.utils.getImageLoader
+import coil3.load
+import coil3.request.crossfade
 
-class CatRecyclerViewAdapter: RecyclerView.Adapter<CatRecyclerViewAdapter.ViewHolder>() {
+class CatRecyclerViewAdapter : RecyclerView.Adapter<CatRecyclerViewAdapter.ViewHolder>() {
 
-    private val data = (1..20).map { it }
+    private val data = mutableListOf<Cat>()
+
+    fun setData(content: List<Cat>) {
+        data.clear()
+        data.addAll(content)
+        println(content)
+        notifyItemRangeInserted(0, content.size)
+    }
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -21,13 +32,25 @@ class CatRecyclerViewAdapter: RecyclerView.Adapter<CatRecyclerViewAdapter.ViewHo
         holder: ViewHolder,
         position: Int
     ) {
-        
+        holder.bind(data[position])
     }
 
     override fun getItemCount(): Int {
         return data.size
     }
 
-    class ViewHolder(binding: ItemCatBinding): RecyclerView.ViewHolder(binding.root) {}
+    class ViewHolder(private val binding: ItemCatBinding) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: Cat) {
+            with(binding) {
+                if (item.url.endsWith(".gif")) {
+                    val imageLoader = binding.root.context.getImageLoader()
+                    ivCat.load(item.url, imageLoader) { crossfade(true) }
+                } else {
+                    ivCat.load(item.url) { crossfade(true) }
+                }
+            }
+        }
+    }
 
 }
